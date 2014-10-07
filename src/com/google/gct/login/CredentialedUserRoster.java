@@ -29,22 +29,19 @@ import java.util.Map;
  * {@link CredentialedUser} objects.
  */
 public class CredentialedUserRoster {
-  private final LinkedHashMap<String, CredentialedUser> allUsers = new LinkedHashMap<String, CredentialedUser>();
-  private CredentialedUser activeUser;
-  private Collection<GoogleLoginListener> listeners;
-
-  public CredentialedUserRoster() {
-    listeners = Lists.newLinkedList();
-  }
+  private final LinkedHashMap<String, CredentialedUser> myAllUsers = new LinkedHashMap<String, CredentialedUser>();
+  private final Collection<GoogleLoginListener> myListeners = Lists.newLinkedList();
+  private CredentialedUser myActiveUser;
 
   /**
    * Returns a copy of the map of the current logged in users.
    * @return Copy of current logged in users.
    */
+  @NotNull
   public LinkedHashMap<String, CredentialedUser> getAllUsers() {
     synchronized (this) {
       LinkedHashMap<String, CredentialedUser> clone = new LinkedHashMap<String, CredentialedUser>();
-      clone.putAll(allUsers);
+      clone.putAll(myAllUsers);
       return clone;
     }
   }
@@ -55,8 +52,8 @@ public class CredentialedUserRoster {
    */
   public void setAllUsers(Map<String, CredentialedUser> users) {
     synchronized (this) {
-      allUsers.clear();
-      allUsers.putAll(users);
+      myAllUsers.clear();
+      myAllUsers.putAll(users);
     }
   }
 
@@ -66,7 +63,7 @@ public class CredentialedUserRoster {
    */
   @Nullable
   public CredentialedUser getActiveUser() {
-    return activeUser;
+    return myActiveUser;
   }
 
   /**
@@ -78,16 +75,16 @@ public class CredentialedUserRoster {
    */
   public void setActiveUser(@NotNull String userEmail) throws IllegalArgumentException {
     synchronized (this) {
-      if(!allUsers.containsKey(userEmail)) {
+      if (!myAllUsers.containsKey(userEmail)) {
         throw new IllegalArgumentException(userEmail + " is not a logged in user.");
       }
 
-      if(activeUser != null) {
-        activeUser.setActive(false);
+      if (myActiveUser != null) {
+        myActiveUser.setActive(false);
       }
 
-      activeUser = allUsers.get(userEmail);
-      activeUser.setActive(true);
+      myActiveUser = myAllUsers.get(userEmail);
+      myActiveUser.setActive(true);
       GoogleLoginPrefs.saveActiveUser(userEmail);
       notifyLoginStatusChange();
     }
@@ -98,9 +95,9 @@ public class CredentialedUserRoster {
    */
   public void removeActiveUser() {
     synchronized (this) {
-      if(activeUser != null) {
-        activeUser.setActive(false);
-        activeUser = null;
+      if (myActiveUser != null) {
+        myActiveUser.setActive(false);
+        myActiveUser = null;
         GoogleLoginPrefs.removeActiveUser();
         notifyLoginStatusChange();
       }
@@ -113,7 +110,7 @@ public class CredentialedUserRoster {
    */
   public int numberOfUsers() {
     synchronized (this) {
-      return allUsers.size();
+      return myAllUsers.size();
     }
   }
 
@@ -122,7 +119,7 @@ public class CredentialedUserRoster {
    * @return True if there is an active user and false otherwise.
    */
   public boolean isActiveUserAvailable() {
-    return activeUser != null;
+    return myActiveUser != null;
   }
 
   /**
@@ -134,7 +131,7 @@ public class CredentialedUserRoster {
    */
   public void addUser(CredentialedUser user) {
     synchronized (this) {
-      allUsers.put(user.getEmail(), user);
+      myAllUsers.put(user.getEmail(), user);
       setActiveUser(user.getEmail());
     }
   }
@@ -150,16 +147,16 @@ public class CredentialedUserRoster {
    */
   public boolean removeUser(String userEmail) {
     synchronized (this) {
-      if(!allUsers.containsKey(userEmail)) {
+      if (!myAllUsers.containsKey(userEmail)) {
         return false;
       }
 
-      if(activeUser.getEmail().equals(userEmail)) {
-        activeUser = null;
+      if (myActiveUser.getEmail().equals(userEmail)) {
+        myActiveUser = null;
         GoogleLoginPrefs.removeActiveUser();
       }
 
-      allUsers.remove(userEmail);
+      myAllUsers.remove(userEmail);
       notifyLoginStatusChange();
       return true;
     }
@@ -172,14 +169,14 @@ public class CredentialedUserRoster {
    * @param listener the specified {@code GoogleLoginListener}
    */
   void addLoginListener(GoogleLoginListener listener) {
-    synchronized(listeners) {
-      listeners.add(listener);
+    synchronized(myListeners) {
+      myListeners.add(listener);
     }
   }
 
   private void notifyLoginStatusChange() {
-    synchronized(listeners) {
-      for (GoogleLoginListener listener : listeners) {
+    synchronized(myListeners) {
+      for (GoogleLoginListener listener : myListeners) {
         listener.statusChanged();
       }
     }
