@@ -21,7 +21,8 @@ import com.intellij.openapi.extensions.ExtensionPointName;
  * Listener for changes in the login status.
  */
 public interface GoogleLoginListener {
-  ExtensionPointName<GoogleLoginListener> EP_NAME = new ExtensionPointName<GoogleLoginListener>("com.google.gct.login.googleLoginListener");
+  public static ExtensionPointName<GoogleLoginListener> EP_NAME =
+    new ExtensionPointName<GoogleLoginListener>("com.google.gct.login.googleLoginListener");
 
   /**
    * Called when the login or active status of the user changes.

@@ -51,6 +51,7 @@ public class GoogleLoginUtils {
    * @param pictureCallback
    * @return the user's picture from <code>userInfo</code>
    */
+  @Nullable
   public static void getUserPicture(Userinfoplus userInfo, final IUserPropertyCallback pictureCallback) {
     // set the size of the image before it is served
     String urlString = userInfo.getPicture() + "?sz=" + DEFAULT_PICTURE_SIZE;
@@ -75,6 +76,7 @@ public class GoogleLoginUtils {
     });
   }
 
+  @Nullable
   public static void getUserInfo(@NotNull final Credential credential,
     final IUserPropertyCallback callback) {
     final Oauth2 userInfoService =
@@ -129,7 +131,6 @@ public class GoogleLoginUtils {
    * Used for testing.
    * @return a {@link Credential} object for the fake user.
    */
-  @NotNull
   public static Credential makeFakeUserCredential() {
     String clientId = System.getenv().get("ANDROID_CLIENT_ID");
     String clientSecret = System.getenv().get("ANDROID_CLIENT_SECRET");
