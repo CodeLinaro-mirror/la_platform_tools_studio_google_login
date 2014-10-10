@@ -90,9 +90,6 @@ public class GoogleLoginUtils {
           userInfo = userInfoService.userinfo().get().execute();
         } catch (IOException e) {
           LOG.error("Error retrieving user information.", e);
-          showErrorDialog("An error occurred while retrieving user information.\n" +
-            e.getMessage() + "\nPlease check the error log for more detail.",
-            "Error occurred while retrieving user information");
         }
 
         if (userInfo != null && userInfo.getId() != null) {
