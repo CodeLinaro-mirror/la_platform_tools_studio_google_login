@@ -16,6 +16,9 @@
 package com.google.gct.login.ui;
 
 import com.intellij.ui.ColorUtil;
+import com.google.api.client.util.Maps;
+import com.google.gct.login.CredentialedUser;
+import com.google.gct.login.GoogleLogin;
 import com.intellij.ui.JBColor;
 import com.intellij.util.ui.UIUtil;
 import org.jetbrains.annotations.Nullable;
@@ -42,7 +45,7 @@ import java.awt.Image;
 import java.awt.Point;
 import java.awt.Toolkit;
 import java.net.URL;
-
+import java.util.Map;
 
 /**
  * A custom cell render for {@link GoogleLoginUsersPanel#list} that manages
@@ -82,6 +85,11 @@ public class UsersListCellRenderer extends JComponent implements ListCellRendere
   private final Dimension myPlayLabelDimension;
   private final Dimension myLearnMoreLabelDimension;
 
+  /** Maps user emails to large user image icons. */
+  private final Map<String, Image> myUserLargeImageCache = Maps.newHashMap();
+  /** Maps user emails to small user image icons. */
+  private final Map<String, Image> myUserSmallImageCache = Maps.newHashMap();
+
   public UsersListCellRenderer() {
     myNameFont = new Font("Helvetica", Font.BOLD, 13);
     myGeneralFont = new Font("Helvetica", Font.PLAIN, 13);
@@ -101,49 +109,58 @@ public class UsersListCellRenderer extends JComponent implements ListCellRendere
   @Nullable
   @Override
   public Component getListCellRendererComponent(JList list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-    if(value instanceof NoUsersListItem) {
+    if (value instanceof NoUsersListItem) {
       return createNoUserDisplay();
     }
-
-    if(!(value instanceof UsersListItem)) {
+    if (!(value instanceof UsersListItem)) {
       return null;
     }
-    UsersListItem usersListItem = (UsersListItem)value;
 
-    boolean calcIsSelected;
-    if (list.getSelectedIndex() == index) {
-      calcIsSelected = true;
-    } else {
-      calcIsSelected = false;
-    }
+    final UsersListItem usersListItem = (UsersListItem)value;
+    final CredentialedUser activeUser = GoogleLogin.getInstance().getActiveUser();
+    final boolean isActiveUserSelected = activeUser != null && usersListItem.getUserEmail().equals(activeUser.getEmail());
 
     JPanel mainPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, HGAP, VGAP));
-    mainPanel.setMinimumSize(calcIsSelected ? myActiveMainPanelDimension : myMainPanelDimension);
+    mainPanel.setMinimumSize(isActiveUserSelected ? myActiveMainPanelDimension : myMainPanelDimension);
     mainPanel.setAlignmentX(LEFT_ALIGNMENT);
 
     // Update colors
-    final Color bg = calcIsSelected ? myActiveColor : myInactiveColor;
-    final Color fg = calcIsSelected ? UIUtil.getListSelectionForeground() : UIUtil.getListForeground();
+    final Color bg = isActiveUserSelected ? myActiveColor : myInactiveColor;
+    final Color fg = isActiveUserSelected ? UIUtil.getListSelectionForeground() : UIUtil.getListForeground();
     mainPanel.setBackground(bg);
     mainPanel.setForeground(fg);
 
-    // TODO: add step to cache scaled image
     Image image = usersListItem.getUserPicture();
-    if(image == null){
-      // use default image
-      URL url = UsersListCellRenderer.class.getResource(DEFAULT_AVATAR);
-      image = Toolkit.getDefaultToolkit().getImage(url);
+    if (image == null){
+      // Use default profile image.
+      image = Toolkit.getDefaultToolkit().getImage(UsersListCellRenderer.class.getResource(DEFAULT_AVATAR));
     }
 
-    int imageWidth = calcIsSelected ? ACTIVE_USER_IMAGE_WIDTH : PLAIN_USER_IMAGE_WIDTH;
-    int imageHeight = calcIsSelected ? ACTIVE_USER_IMAGE_HEIGHT : PLAIN_USER_IMAGE_HEIGHT;
-    Image scaledImage = image.getScaledInstance(imageWidth, imageHeight, Image.SCALE_SMOOTH);
-
-    JComponent textPanel;
-    if (calcIsSelected) {
-      textPanel =  createActiveTextDisplay(usersListItem);
+    final int imageWidth, imageHeight;
+    final Map<String, Image> userImageCache;
+    if (isActiveUserSelected) {
+      imageWidth = ACTIVE_USER_IMAGE_WIDTH;
+      imageHeight = ACTIVE_USER_IMAGE_HEIGHT;
+      userImageCache = myUserLargeImageCache;
     } else {
-      textPanel =  createTextDisplay(calcIsSelected, usersListItem);
+      imageWidth = PLAIN_USER_IMAGE_WIDTH;
+      imageHeight = PLAIN_USER_IMAGE_HEIGHT;
+      userImageCache = myUserSmallImageCache;
+    }
+
+    final Image scaledImage;
+    if (!userImageCache.containsKey(usersListItem.getUserEmail())) {
+      scaledImage = image.getScaledInstance(imageWidth, imageHeight, Image.SCALE_SMOOTH);
+      userImageCache.put(usersListItem.getUserEmail(), scaledImage);
+    } else {
+      scaledImage = userImageCache.get(usersListItem.getUserEmail());
+    }
+
+    final JComponent textPanel;
+    if (isActiveUserSelected) {
+      textPanel = createActiveTextDisplay(usersListItem);
+    } else {
+      textPanel = createTextDisplay(false, usersListItem);
     }
 
     mainPanel.add(new JLabel(new ImageIcon(scaledImage)));
@@ -161,13 +178,7 @@ public class UsersListCellRenderer extends JComponent implements ListCellRendere
     double playYEnd = playYStart + myPlayLabelDimension.getHeight();
     double playXStart = ACTIVE_USER_IMAGE_WIDTH + HGAP + VGAP;
     double playXEnd = playXStart + myPlayLabelDimension.getWidth();
-
-    if((point.getX() > playXStart) && (point.getX() < playXEnd)
-       && (point.getY() > playYStart) && (point.getY() < playYEnd)) {
-      return true;
-    }
-
-    return false;
+    return (point.getX() > playXStart) && (point.getX() < playXEnd) && (point.getY() > playYStart) && (point.getY() < playYEnd);
   }
 
   public boolean inCloudConsoleUrl(Point point, int activeIndex) {
@@ -177,13 +188,7 @@ public class UsersListCellRenderer extends JComponent implements ListCellRendere
     double playYEnd = playYStart + myCloudLabelDimension.getHeight();
     double playXStart = ACTIVE_USER_IMAGE_WIDTH + HGAP + VGAP;
     double playXEnd = playXStart + myCloudLabelDimension.getWidth();
-
-    if((point.getX() > playXStart) && (point.getX() < playXEnd)
-       && (point.getY() > playYStart) && (point.getY() < playYEnd)) {
-      return true;
-    }
-
-    return false;
+    return (point.getX() > playXStart) && (point.getX() < playXEnd) && (point.getY() > playYStart) && (point.getY() < playYEnd);
   }
 
   public boolean inLearnMoreUrl(Point point) {
@@ -193,13 +198,7 @@ public class UsersListCellRenderer extends JComponent implements ListCellRendere
     double urlYEnd = urlYStart + myLearnMoreLabelDimension.getHeight();
     double urlXStart = GOOGLE_IMAGE_WEST;
     double urlXEnd = urlXStart + myLearnMoreLabelDimension.getWidth();
-
-    if((point.getX() > urlXStart) && (point.getX() < urlXEnd)
-       && (point.getY() > urlYStart) && (point.getY() < urlYEnd)) {
-      return true;
-    }
-
-    return false;
+    return (point.getX() > urlXStart) && (point.getX() < urlXEnd) && (point.getY() > urlYStart) && (point.getY() < urlYEnd);
   }
 
   public int getMainPanelHeight() {
@@ -286,8 +285,7 @@ public class UsersListCellRenderer extends JComponent implements ListCellRendere
     String googleIcon = UIUtil.isUnderDarcula() ? GOOGLE_IMG_WHITE : GOOGLE_IMG_COL;
     URL url = UsersListCellRenderer.class.getResource(googleIcon);
     Image image = Toolkit.getDefaultToolkit().getImage(url);
-    Image scaledImage = image.getScaledInstance(
-      GOOGLE_IMAGE_WIDTH, GOOGLE_IMAGE_HEIGHT, Image.SCALE_SMOOTH);
+    Image scaledImage = image.getScaledInstance(GOOGLE_IMAGE_WIDTH, GOOGLE_IMAGE_HEIGHT, Image.SCALE_SMOOTH);
     JLabel imageLabel = new JLabel(new ImageIcon(scaledImage));
 
     JLabel signInLabel = new JLabel(SIGN_IN_TEXT);

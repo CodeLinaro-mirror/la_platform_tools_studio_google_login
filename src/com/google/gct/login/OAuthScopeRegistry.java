@@ -15,8 +15,6 @@
  */
 package com.google.gct.login;
 
-
-import com.intellij.util.containers.HashSet;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
@@ -27,19 +25,18 @@ import java.util.TreeSet;
  * Holds the list of OAuth2 scopes for Google Login.
  */
 class OAuthScopeRegistry {
-  private static final SortedSet<String> sScopes;
+  private static final SortedSet<String> SCOPES;
 
   static {
     SortedSet<String> scopes = new TreeSet<String>();
     scopes.add("https://www.googleapis.com/auth/userinfo#email");
     scopes.add("https://www.googleapis.com/auth/appengine.admin");
     scopes.add("https://www.googleapis.com/auth/cloud-platform");
-
-    sScopes = Collections.unmodifiableSortedSet(scopes);
+    SCOPES = Collections.unmodifiableSortedSet(scopes);
   }
 
   @NotNull
   public static SortedSet<String> getScopes() {
-    return sScopes;
+    return SCOPES;
   }
 }
