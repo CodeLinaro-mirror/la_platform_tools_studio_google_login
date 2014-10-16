@@ -615,8 +615,12 @@ public class GoogleLogin {
       try {
         verificationCode = receiver.waitForCode();
       }
+      catch (RequestCancelledException e) {
+        GoogleLoginUtils.showErrorDialog("Login cancelled.", "Google Login");
+        return null;
+      }
       catch (IOException e) {
-        logErrorAndDisplayDialog(title == null? "Google Login" : title, e);
+        logErrorAndDisplayDialog(title == null ? "Google Login" : title, e);
         return null;
       }
       finally {

@@ -25,7 +25,6 @@ import com.google.api.client.repackaged.org.mortbay.jetty.handler.AbstractHandle
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;
@@ -36,6 +35,7 @@ import java.util.concurrent.locks.ReentrantLock;
  */
 class CancellableServerReceiver implements VerificationCodeReceiver {
   private static final String CALLBACK_PATH = "/Callback";
+  public static final String REQUEST_CANCELLED_STRING = "Request cancelled.";
 
   /** Server or {@code null} before {@link #getRedirectUri()}. */
   private Server server;
@@ -100,13 +100,18 @@ class CancellableServerReceiver implements VerificationCodeReceiver {
   }
 
   @Override
-  public String waitForCode() throws IOException {
+  public String waitForCode() throws IOException, RequestCancelledException {
     lock.lock();
     try {
       while (code == null && error == null) {
         gotAuthorizationResponse.awaitUninterruptibly();
       }
       if (error != null) {
+        // If the user cancels the request from Studio (Request Cancelled.), or they cancel the request from the auth page ('access_denied')
+        // then return null and let the UI handle the cancellation.
+        if (error.equals(REQUEST_CANCELLED_STRING) || error.equals("access_denied")) {
+          throw new RequestCancelledException();
+        }
         throw new IOException("User authorization failed (" + error + ")");
       }
       return code;
@@ -126,7 +131,7 @@ class CancellableServerReceiver implements VerificationCodeReceiver {
       }
       lock.lock();
       try {
-        error = "Request cancelled.";
+        error = REQUEST_CANCELLED_STRING;
         code = null;
         gotAuthorizationResponse.signal();
       }
