@@ -114,7 +114,7 @@ public class CredentialedUser {
           updateUserCallback.onLoginCompleted();
         }
       };
-      GoogleLoginUtils.getUserPicture(userInfo, pictureCallback);
+      GoogleLoginUtils.provideUserPicture(userInfo, pictureCallback);
     }
   }
 }
