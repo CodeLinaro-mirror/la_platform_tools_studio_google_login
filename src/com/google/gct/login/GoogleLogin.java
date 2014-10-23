@@ -45,6 +45,7 @@ import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.util.IconLoader;
 import com.intellij.openapi.wm.ex.ProgressIndicatorEx;
 import com.intellij.openapi.wm.ex.WindowManagerEx;
+import icons.GoogleLoginIcons;
 import net.jcip.annotations.Immutable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -566,7 +567,6 @@ public class GoogleLogin {
    */
   private class AndroidUiFacade implements UiFacade {
     private GoogleLoginActionButton myButton;
-    private final static String GOOGLE_IMG = "/icons/googleFavicon@2x.png";
     private volatile CancellableServerReceiver receiver = null;
 
     @Override
@@ -649,8 +649,7 @@ public class GoogleLogin {
         }
         updatedMessage += "?";
       }
-      Icon icon = IconLoader.getIcon(GOOGLE_IMG);
-      return (Messages.showYesNoDialog(updatedMessage, title, icon) == Messages.YES);
+      return (Messages.showYesNoDialog(updatedMessage, title, GoogleLoginIcons.GOOGLE_FAVICON) == Messages.YES);
     }
 
     @Override
