@@ -18,7 +18,6 @@ package com.google.gct.login.ui;
 import com.google.api.client.googleapis.auth.oauth2.GoogleAuthorizationCodeRequestUrl;
 import com.intellij.openapi.ui.DialogWrapper;
 import com.intellij.openapi.ui.ValidationInfo;
-import com.intellij.openapi.util.SystemInfo;
 import com.intellij.util.ui.UIUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -45,22 +44,21 @@ import java.awt.event.ActionListener;
 // TODO: set a maximum size for the dialog
 public class GoogleLoginCopyAndPasteDialog extends DialogWrapper {
   private static final String TITLE = "Sign in to Google Services";
-  private static final String SUB_TITLE_1 =
-    "Please sign in to Google Services from the link below.";
-  private static final String SUB_TITLE_2 =
-    "Copy and paste the verification code that will be provided into the text box below.";
-  private static final String ERROR_MESSAGE = "Please log in using the Google Login url above,"
+  private static final String SUB_TITLE_1 = "Please sign in to Google Services from the link below.";
+  private static final String SUB_TITLE_2 = "Copy and paste the verification code that will be provided into the text box below.";
+  private static final String ERROR_MESSAGE = "Please log in using the Google Login url above, "
     + "and copy and paste the generated verification code.";
-  private String verificationCode = "";
-  private String urlString;
-  private JTextField codeTextField;
+
+  private String myVerificationCode = "";
+  private String myUrlString;
+  private JTextField myCodeTextField;
 
   public GoogleLoginCopyAndPasteDialog(JComponent parent, GoogleAuthorizationCodeRequestUrl requestUrl, String message)
   {
     super(parent, true);
-    urlString = requestUrl.build();
+    myUrlString = requestUrl.build();
 
-    if(message != null) {
+    if (message != null) {
       setTitle(message);
     } else {
       setTitle(TITLE);
@@ -98,9 +96,9 @@ public class GoogleLoginCopyAndPasteDialog extends DialogWrapper {
     urlPanel.add(urlLabel);
     urlPanel.add(urlTextField);
 
-    codeLabel.setLabelFor(codeTextField);
+    codeLabel.setLabelFor(myCodeTextField);
     codePanel.add(codeLabel);
-    codePanel.add(codeTextField);
+    codePanel.add(myCodeTextField);
 
     // Add to main panel
     mainPanel.add(Box.createVerticalStrut(10));
@@ -119,7 +117,7 @@ public class GoogleLoginCopyAndPasteDialog extends DialogWrapper {
       @Override
       public void actionPerformed(ActionEvent e) {
         super.actionPerformed(e);
-        verificationCode = codeTextField.getText();
+        myVerificationCode = myCodeTextField.getText();
       }
     };
     return myOKAction;
@@ -128,8 +126,8 @@ public class GoogleLoginCopyAndPasteDialog extends DialogWrapper {
   @Override
   @Nullable
   protected ValidationInfo doValidate() {
-    if(codeTextField.getText().isEmpty()) {
-      return new ValidationInfo(ERROR_MESSAGE, codeTextField);
+    if(myCodeTextField.getText().isEmpty()) {
+      return new ValidationInfo(ERROR_MESSAGE, myCodeTextField);
     }
     return null;
   }
@@ -137,12 +135,12 @@ public class GoogleLoginCopyAndPasteDialog extends DialogWrapper {
 
   @NotNull
   public String getVerificationCode() {
-    return verificationCode;
+    return myVerificationCode;
   }
 
 
   private JTextField createUrlText() {
-    final JTextField urlTextField = new JTextField(urlString);
+    final JTextField urlTextField = new JTextField(myUrlString);
     urlTextField.setBorder(null);
     urlTextField.setEditable(false);
     urlTextField.setBackground(UIUtil.getLabelBackground());
@@ -166,18 +164,18 @@ public class GoogleLoginCopyAndPasteDialog extends DialogWrapper {
 
 
   private void createCodeText() {
-    codeTextField = new JTextField();
+    myCodeTextField = new JTextField();
 
     // Add context menu to Url String
     JPopupMenu popup = new JPopupMenu();
-    codeTextField.add(popup);
-    codeTextField.setComponentPopupMenu(popup);
+    myCodeTextField.add(popup);
+    myCodeTextField.setComponentPopupMenu(popup);
 
     JMenuItem copyMenu = new JMenuItem("Paste");
     copyMenu.addActionListener(new ActionListener() {
       @Override
       public void actionPerformed(ActionEvent e) {
-        codeTextField.paste();
+        myCodeTextField.paste();
       }
     });
 
