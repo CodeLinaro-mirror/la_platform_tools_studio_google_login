@@ -84,7 +84,11 @@ public class GoogleLoginUtils {
         try {
           userInfo = userInfoService.userinfo().get().execute();
         } catch (IOException e) {
-          LOG.error("Error retrieving user information.", e);
+          //The core IDE functionality still works, so this does
+          //not affect anything right now. The user will receive
+          //error messages when they attempt to do something that
+          //requires a logged in state.
+          LOG.warn("Error retrieving user information.", e);
         }
 
         if (userInfo != null && userInfo.getId() != null) {
