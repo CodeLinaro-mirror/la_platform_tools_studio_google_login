@@ -23,12 +23,7 @@ import com.google.api.client.http.HttpRequestFactory;
 import com.google.common.base.Strings;
 import com.google.gct.login.ui.GoogleLoginActionButton;
 import com.google.gct.login.ui.GoogleLoginCopyAndPasteDialog;
-import com.google.gdt.eclipse.login.common.GoogleLoginState;
-import com.google.gdt.eclipse.login.common.LoggerFacade;
-import com.google.gdt.eclipse.login.common.OAuthData;
-import com.google.gdt.eclipse.login.common.OAuthDataStore;
-import com.google.gdt.eclipse.login.common.UiFacade;
-import com.google.gdt.eclipse.login.common.VerificationCodeHolder;
+import com.google.gdt.eclipse.login.common.*;
 import com.intellij.ide.BrowserUtil;
 import com.intellij.ide.DataManager;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
@@ -42,8 +37,6 @@ import com.intellij.openapi.progress.util.ProgressIndicatorBase;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.DialogWrapper;
 import com.intellij.openapi.ui.Messages;
-
-import com.intellij.openapi.util.IconLoader;
 import com.intellij.openapi.wm.ex.ProgressIndicatorEx;
 import com.intellij.openapi.wm.ex.WindowManagerEx;
 import icons.GoogleLoginIcons;
@@ -51,7 +44,6 @@ import net.jcip.annotations.Immutable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import javax.swing.Icon;
 import java.awt.*;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -736,7 +728,7 @@ public class GoogleLogin {
         try {
           users.setActiveUser(activeUserString);
         } catch (IllegalArgumentException ex) {
-          LOG.error("Error while initiating users", ex);
+          LOG.warn("Error while initiating users", ex);
           // Set no active user
           users.removeActiveUser();
         }
