@@ -49,17 +49,17 @@ import java.util.LinkedHashMap;
 public class GoogleLoginUsersPanel extends JPanel implements ListSelectionListener {
   private static final String PLAY_CONSOLE_URL = "https://play.google.com/apps/publish/#ProfilePlace";
   private static final String CLOUD_CONSOLE_URL = "https://console.developers.google.com/accountsettings";
-  private final static String LEARN_MORE_URL = "https://developers.google.com/cloud/devtools/android_studio_templates/";
-  private JBList list;
-  private DefaultListModel listModel;
+  private static final String LEARN_MORE_URL = "https://developers.google.com/cloud/devtools/android_studio_templates/";
+  private static final String ADD_ACCOUNT = "Add Account";
+  private static final String SIGN_IN = "Sign In";
+  private static final String SIGN_OUT = "Sign Out";
   private static final int MAX_VISIBLE_ROW_COUNT = 3;
-  private static final String addAccountString = "Add Account";
-  private static final String signInString = "Sign In";
-  private static final String signOutString = "Sign Out";
-  private JButton signOutButton;
-  private JButton addAccountButton;
-  private boolean valueChanged = false;
-  private boolean ignoreSelection = false;
+
+  private JBList myList;
+  private DefaultListModel myListModel;
+  private JButton mySignOutButton;
+  private boolean myValueChanged;
+  private boolean myIgnoreSelection;
 
   public GoogleLoginUsersPanel() {
     super(new BorderLayout());
@@ -68,10 +68,10 @@ public class GoogleLoginUsersPanel extends JPanel implements ListSelectionListen
     final UsersListCellRenderer usersListCellRenderer = new UsersListCellRenderer();
 
     //Create the list that displays the users and put it in a scroll pane.
-    list = new JBList(listModel) {
+    myList = new JBList(myListModel) {
       @Override
       public Dimension getPreferredScrollableViewportSize() {
-        int numUsers = listModel.size();
+        int numUsers = myListModel.size();
         Dimension superPreferredSize = super.getPreferredScrollableViewportSize();
         if(numUsers <= 1) {
           return superPreferredSize;
@@ -91,58 +91,61 @@ public class GoogleLoginUsersPanel extends JPanel implements ListSelectionListen
       }
     };
 
-    list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-    list.setSelectedIndex(indexToSelect);
-    list.addListSelectionListener(this);
-    list.setVisibleRowCount(getVisibleRowCount());
-    list.setCellRenderer(usersListCellRenderer);
-    JBScrollPane listScrollPane = new JBScrollPane(list);
+    myList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+    myList.setSelectedIndex(indexToSelect);
+    myList.addListSelectionListener(this);
+    myList.setVisibleRowCount(getVisibleRowCount());
+    myList.setCellRenderer(usersListCellRenderer);
+    JBScrollPane listScrollPane = new JBScrollPane(myList);
 
-    list.addMouseListener(new MouseAdapter() {
+    myList.addMouseListener(new MouseAdapter() {
       @Override
       public void mouseClicked(MouseEvent mouseEvent) {
-        list.updateUI();
+        myList.updateUI();
 
-        if(listModel.getSize() == 1 && (listModel.get(0) instanceof NoUsersListItem)) {
+        if (myListModel.getSize() == 1 && (myListModel.get(0) instanceof NoUsersListItem)) {
           // When there are no users available
-          if(usersListCellRenderer.inLearnMoreUrl(mouseEvent.getPoint())){
+          if (usersListCellRenderer.inLearnMoreUrl(mouseEvent.getPoint())) {
             BrowserUtil.browse(LEARN_MORE_URL);
           }
-        } else {
+        }
+        else {
           // When users are available
-          if(!valueChanged) {
+          if (!myValueChanged) {
             // Clicking on an already active user
-            int index = list.locationToIndex(mouseEvent.getPoint());
+            int index = myList.locationToIndex(mouseEvent.getPoint());
             if (index >= 0) {
               boolean inPlayUrl = usersListCellRenderer.inPlayConsoleUrl(mouseEvent.getPoint(), index);
-              if(inPlayUrl){
+              if (inPlayUrl) {
                 BrowserUtil.browse(PLAY_CONSOLE_URL);
-              } else {
+              }
+              else {
                 boolean inCloudUrl = usersListCellRenderer.inCloudConsoleUrl(mouseEvent.getPoint(), index);
-                if(inCloudUrl) {
+                if (inCloudUrl) {
                   BrowserUtil.browse(CLOUD_CONSOLE_URL);
                 }
               }
             }
           }
         }
-        valueChanged = false;
+        myValueChanged = false;
       }
     });
 
-    list.addMouseMotionListener(new MouseMotionListener() {
+    myList.addMouseMotionListener(new MouseMotionListener() {
       @Override
       public void mouseMoved(MouseEvent mouseEvent) {
         // Determine if the user under the cursor is an active user, a non-active user or a non-user
-        int index = list.locationToIndex(mouseEvent.getPoint());
+        int index = myList.locationToIndex(mouseEvent.getPoint());
         if (index >= 0) {
           // If current object is the non-user list item, use default cursor
-          Object currentObject = listModel.get(index);
-          if(currentObject instanceof NoUsersListItem) {
-            if(usersListCellRenderer.inLearnMoreUrl(mouseEvent.getPoint())) {
-              list.setCursor(new Cursor(Cursor.HAND_CURSOR));
-            } else {
-              list.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
+          Object currentObject = myListModel.get(index);
+          if (currentObject instanceof NoUsersListItem) {
+            if (usersListCellRenderer.inLearnMoreUrl(mouseEvent.getPoint())) {
+              myList.setCursor(new Cursor(Cursor.HAND_CURSOR));
+            }
+            else {
+              myList.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
             }
             return;
           }
@@ -152,13 +155,13 @@ public class GoogleLoginUsersPanel extends JPanel implements ListSelectionListen
             boolean inPlayUrl = usersListCellRenderer.inPlayConsoleUrl(mouseEvent.getPoint(), index);
             boolean inCloudUrl = usersListCellRenderer.inCloudConsoleUrl(mouseEvent.getPoint(), index);
             if (inPlayUrl || inCloudUrl) {
-              list.setCursor(new Cursor(Cursor.HAND_CURSOR));
+              myList.setCursor(new Cursor(Cursor.HAND_CURSOR));
             } else {
-              list.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
+              myList.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
             }
           } else {
             // For non-active user
-            list.setCursor(new Cursor(Cursor.HAND_CURSOR));
+            myList.setCursor(new Cursor(Cursor.HAND_CURSOR));
           }
         }
       }
@@ -168,24 +171,33 @@ public class GoogleLoginUsersPanel extends JPanel implements ListSelectionListen
       }
     });
 
-    boolean noUsersAvailable = (listModel.getSize() == 1) && (listModel.get(0) instanceof NoUsersListItem);
-    addAccountButton = new JButton(noUsersAvailable ? signInString : addAccountString);
-    AddAccountListener addAccountListener = new AddAccountListener();
-    addAccountButton.addActionListener(addAccountListener);
+    boolean noUsersAvailable = (myListModel.getSize() == 1) && (myListModel.get(0) instanceof NoUsersListItem);
+    JButton addAccountButton = new JButton(noUsersAvailable ? SIGN_IN : ADD_ACCOUNT);
+    addAccountButton.addActionListener(new ActionListener() {
+      @Override
+      public void actionPerformed(ActionEvent e) {
+        GoogleLogin.getInstance().logIn();
+      }
+    });
     addAccountButton.setHorizontalAlignment(SwingConstants.LEFT);
 
-    signOutButton = new JButton(signOutString);
-    signOutButton.addActionListener(new SignOutListener());
+    mySignOutButton = new JButton(SIGN_OUT);
+    mySignOutButton.addActionListener(new ActionListener() {
+      @Override
+      public void actionPerformed(ActionEvent e) {
+        GoogleLogin.getInstance().logOut();
+      }
+    });
 
-    if(list.isSelectionEmpty()) {
-      signOutButton.setEnabled(false);
+    if (myList.isSelectionEmpty()) {
+      mySignOutButton.setEnabled(false);
     } else {
       // If list contains the NoUsersListItem place holder
       // sign out button should be hidden
-      if(noUsersAvailable) {
-        signOutButton.setVisible(false);
+      if (noUsersAvailable) {
+        mySignOutButton.setVisible(false);
       } else {
-        signOutButton.setEnabled(true);
+        mySignOutButton.setEnabled(true);
       }
     }
 
@@ -194,92 +206,72 @@ public class GoogleLoginUsersPanel extends JPanel implements ListSelectionListen
     buttonPane.setLayout(new BoxLayout(buttonPane, BoxLayout.LINE_AXIS));
     buttonPane.add(addAccountButton);
     buttonPane.add(Box.createHorizontalGlue());
-    buttonPane.add(signOutButton);
+    buttonPane.add(mySignOutButton);
     buttonPane.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
 
     add(listScrollPane, BorderLayout.CENTER);
     add(buttonPane, BorderLayout.PAGE_END);
   }
 
-  /**
-   * The action listener for {@code signOutButton}
-   */
-  class SignOutListener implements ActionListener {
-    @Override
-    public void actionPerformed(ActionEvent e) {
-      GoogleLogin.getInstance().logOut();
-    }
-  }
-
-  /**
-   * The action listener for {@code addAccountButton}
-   */
-  class AddAccountListener implements ActionListener {
-    @Override
-    public void actionPerformed(ActionEvent e) {
-      GoogleLogin.getInstance().logIn();
-    }
-  }
-
   //This method is required by ListSelectionListener.
   @Override
   public void valueChanged(ListSelectionEvent e) {
-    if(ignoreSelection) {
+    if(myIgnoreSelection) {
       return;
     }
-    valueChanged = true;
-    if (e.getValueIsAdjusting() == false) {
-      if (list.getSelectedIndex() == -1) {
-        signOutButton.setEnabled(false);
+    myValueChanged = true;
+    if (!e.getValueIsAdjusting()) {
+      if (myList.getSelectedIndex() == -1) {
+        mySignOutButton.setEnabled(false);
       } else {
-        signOutButton.setEnabled(true);
+        mySignOutButton.setEnabled(true);
 
         // Make newly selected value the active value
-        UsersListItem selectedUser = (UsersListItem)listModel.get(list.getSelectedIndex());
+        UsersListItem selectedUser = (UsersListItem)myListModel.get(myList.getSelectedIndex());
         if(!selectedUser.isActiveUser()) {
           GoogleLogin.getInstance().setActiveUser(selectedUser.getUserEmail());
         }
 
         // Change order of elements in the list so that the
         // active user becomes the first element in the list
-        ignoreSelection = true;
+        myIgnoreSelection = true;
         try {
-          listModel.remove(list.getSelectedIndex());
-          listModel.add(0, selectedUser);
+          myListModel.remove(myList.getSelectedIndex());
+          myListModel.add(0, selectedUser);
 
           // Re-select the active user
-          list.setSelectedIndex(0);
+          myList.setSelectedIndex(0);
         } finally {
-          ignoreSelection = false;
+          myIgnoreSelection = false;
         }
       }
     }
   }
 
   public JBList getList() {
-    return list;
+    return myList;
   }
 
   private int initializeUsers() {
     LinkedHashMap<String, CredentialedUser> allUsers = GoogleLogin.getInstance().getAllUsers();
-    listModel = new DefaultListModel();
+    myListModel = new DefaultListModel();
 
     int activeUserIndex = allUsers.size();
     for(CredentialedUser aUser : allUsers.values()) {
-      listModel.addElement(new UsersListItem(aUser));
+      myListModel.addElement(new UsersListItem(aUser));
       if(aUser.isActive()) {
-        activeUserIndex = listModel .getSize() - 1;
+        activeUserIndex = myListModel.getSize() - 1;
       }
     }
 
-    if(listModel.getSize() == 0) {
+    if(myListModel.getSize() == 0) {
       // Add no user panel
-      listModel.addElement(NoUsersListItem.INSTANCE);
-    } else if ((activeUserIndex != 0) && (activeUserIndex < listModel.getSize())) {
+      myListModel.addElement(NoUsersListItem.INSTANCE);
+    } else if ((activeUserIndex != 0) && (activeUserIndex < myListModel.getSize())) {
       // Change order of elements in the list so that the
       // active user becomes the first element in the list
-      UsersListItem activeUser = (UsersListItem)listModel.remove(activeUserIndex);
-      listModel.add(0, activeUser);
+      UsersListItem activeUser = (UsersListItem)myListModel.remove(activeUserIndex);
+      myListModel.add(0, activeUser);
       activeUserIndex = 0;
     }
 
@@ -287,11 +279,11 @@ public class GoogleLoginUsersPanel extends JPanel implements ListSelectionListen
   }
 
   private int getVisibleRowCount(){
-    if (listModel == null) {
+    if (myListModel == null) {
       return 0;
     }
 
-    int size = listModel.getSize();
+    int size = myListModel.getSize();
     if(size >= MAX_VISIBLE_ROW_COUNT) {
       return MAX_VISIBLE_ROW_COUNT;
     } else if (size == 0) {
@@ -302,11 +294,11 @@ public class GoogleLoginUsersPanel extends JPanel implements ListSelectionListen
   }
 
   private boolean isActiveUserInVisibleArea() {
-    int max = listModel.getSize() < MAX_VISIBLE_ROW_COUNT ?
-      listModel.getSize() : MAX_VISIBLE_ROW_COUNT;
+    int max = myListModel.getSize() < MAX_VISIBLE_ROW_COUNT ?
+      myListModel.getSize() : MAX_VISIBLE_ROW_COUNT;
 
     for(int i = 0; i < max; i++){
-      if(((UsersListItem)listModel.get(i)).isActiveUser()) {
+      if(((UsersListItem)myListModel.get(i)).isActiveUser()) {
         return true;
       }
     }
