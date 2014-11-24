@@ -16,11 +16,10 @@
 package com.google.gct.login.ui;
 
 /**
- * A place holder for when no user exist. This allows us to create
- * a customized panel when no users exist.
+ * A place holder for when no user exist. This allows us to create a customized panel when no users exist.
  */
 public class NoUsersListItem {
-  public static NoUsersListItem INSTANCE = new NoUsersListItem();
+  public static final NoUsersListItem INSTANCE = new NoUsersListItem();
 
   private NoUsersListItem() {
   }

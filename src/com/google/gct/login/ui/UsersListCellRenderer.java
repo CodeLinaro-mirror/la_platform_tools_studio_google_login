@@ -48,9 +48,7 @@ public class UsersListCellRenderer extends JComponent implements ListCellRendere
   private final static String DEFAULT_AVATAR = "/icons/loginAvatar@2x.png";
   private final static String SIGN_IN_TEXT = "<HTML> Sign in with your Google account to start <br> adding "
     + "Cloud functionality to your <br> Android applications from Android Studio. </HTML>";
-  private final static String LEARN_MORE_TEXT = "Learn more";
-  private final Color myActiveColor;
-  private final Color myInactiveColor;
+  private static final String LEARN_MORE_TEXT = "Learn more";
   private static final int PLAIN_USER_IMAGE_WIDTH = 48;
   private static final int PLAIN_USER_IMAGE_HEIGHT = 48;
   private static final int ACTIVE_USER_IMAGE_WIDTH = 96;
@@ -63,6 +61,8 @@ public class UsersListCellRenderer extends JComponent implements ListCellRendere
   private static final int USER_LABEL_VERTICAL_STRUT = 3;
   private static final int HGAP = 10;
   private static final int VGAP = 10;
+  private final Color myActiveColor;
+  private final Color myInactiveColor;
   private final int myGeneralFontHeight;
   private final Font myNameFont;
   private final Font myGeneralFont;

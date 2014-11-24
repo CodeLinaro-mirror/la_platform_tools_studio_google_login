@@ -25,7 +25,7 @@ import java.awt.Image;
 public class UsersListItem {
   private final CredentialedUser myUser;
 
-  public UsersListItem (CredentialedUser aUser) {
+  public UsersListItem(CredentialedUser aUser) {
     myUser = aUser;
   }
 
