@@ -20,6 +20,7 @@ import com.google.api.client.auth.oauth2.Credential;
 import com.google.api.client.googleapis.auth.oauth2.GoogleAuthorizationCodeRequestUrl;
 import com.google.api.client.googleapis.auth.oauth2.GoogleOAuthConstants;
 import com.google.api.client.http.HttpRequestFactory;
+import com.google.api.client.repackaged.com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Strings;
 import com.google.gct.login.ui.GoogleLoginActionButton;
 import com.google.gct.login.ui.GoogleLoginCopyAndPasteDialog;
@@ -82,6 +83,11 @@ public class GoogleLogin {
       instance.dataStore.initializeUsers();
     }
     return instance;
+  }
+
+  @VisibleForTesting
+  static void setInstance(GoogleLogin newInstance) {
+    instance = newInstance;
   }
 
   /**
