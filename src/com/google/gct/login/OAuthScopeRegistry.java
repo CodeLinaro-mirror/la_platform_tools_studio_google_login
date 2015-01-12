@@ -32,6 +32,7 @@ class OAuthScopeRegistry {
     scopes.add("https://www.googleapis.com/auth/userinfo#email");
     scopes.add("https://www.googleapis.com/auth/appengine.admin");
     scopes.add("https://www.googleapis.com/auth/cloud-platform");
+    scopes.add("https://www.googleapis.com/auth/projecthosting");
     SCOPES = Collections.unmodifiableSortedSet(scopes);
   }
 
