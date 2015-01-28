@@ -742,8 +742,9 @@ public class GoogleLogin {
 
       // Log removed users
       if (!removedUsers.isEmpty()) {
-        String message = "The following user(s) had expired authentication scopes: " + removedUsers + "and have been logged out.";
-        GoogleLoginUtils.showErrorDialog(message, "Google Login");
+        LOG.info("The following user(s) had expired authentication scopes: "
+            + removedUsers
+            + "and have been logged out.");
       }
     }
   }
