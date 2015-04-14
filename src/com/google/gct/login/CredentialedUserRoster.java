@@ -163,6 +163,18 @@ public class CredentialedUserRoster {
   }
 
   /**
+   * Removes all logged in users. There is no active user after this.
+   */
+  public void removeAllUsers() {
+    synchronized (this) {
+      myAllUsers.clear();
+      myActiveUser = null;
+      GoogleLoginPrefs.removeAllUsers();
+      notifyLoginStatusChange();
+    }
+  }
+
+  /**
    * Register a specified {@link GoogleLoginListener} to be notified of changes to the
    * logged-in state.
    *

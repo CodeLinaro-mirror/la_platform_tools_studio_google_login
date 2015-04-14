@@ -383,8 +383,9 @@ public class GoogleLogin {
   }
 
   /**
-   * Logs the user out. Pops up a question dialog asking if the user really
-   * wants to quit.
+   * Logs out the active user by popping up a question dialog asking if the active user really
+   * wants to quit. If the active user chooses to sign out, signs out the active user and all other
+   * signed in users.
    *
    * @return true if the user logged out, false otherwise
    */
@@ -394,16 +395,16 @@ public class GoogleLogin {
       return false;
     }
 
-    boolean loggedOut =  activeUser.getGoogleLoginState().logOut();
+    boolean loggedOut = activeUser.getGoogleLoginState().logOut();
     if(loggedOut) {
-      users.removeUser(activeUser.getEmail());
+      logOutAllUsers();
     }
 
     return loggedOut;
   }
 
   /**
-   * Logs the user out.
+   * Logs out the active user and all other signed in users.
    *
    * @param showPrompt if true, opens a prompt asking if the user really wants
    *          to log out. If false, the user is logged out
@@ -415,7 +416,13 @@ public class GoogleLogin {
     if (activeUser == null) {
       return false;
     }
-    return activeUser.getGoogleLoginState().logOut(showPrompt);
+
+    boolean loggedOut = activeUser.getGoogleLoginState().logOut(showPrompt);
+    if(loggedOut) {
+      logOutAllUsers();
+    }
+
+    return loggedOut;
   }
 
   /**
@@ -431,16 +438,6 @@ public class GoogleLogin {
       return null;
     }
     return activeUser.getGoogleLoginState().makeCredential();
-  }
-
-  /**
-   * Logs out the active user.
-   */
-  // TODO: Hook this into the shutdown process of IntelliJ
-  public void stop() {
-    if (GoogleLoginPrefs.getLogoutOnExitPref()) {
-      logOut(false);
-    }
   }
 
   /**
@@ -481,6 +478,16 @@ public class GoogleLogin {
    */
   public void setLoginMenuItemContribution(GoogleLoginActionButton button) {
     uiFacade.setLoginMenuItemContribution(button);
+  }
+
+  /**
+   * Logs out all signed in users without popping up logout confirmation message.
+   */
+  private void logOutAllUsers() {
+    for (CredentialedUser aUser : users.getAllUsers().values()) {
+      aUser.getGoogleLoginState().logOut(false /* showPrompt */);
+    }
+    users.removeAllUsers();
   }
 
   /**
@@ -638,15 +645,7 @@ public class GoogleLogin {
     public boolean askYesOrNo(String title, String message) {
       String updatedMessage = message;
       if (message.equals("Are you sure you want to sign out?")) {
-        updatedMessage = "Are you sure you want to sign out";
-        CredentialedUser activeUser = getActiveUser();
-        if (activeUser != null && !Strings.isNullOrEmpty(activeUser.getName())) {
-          updatedMessage += (" " + activeUser.getName());
-        }
-        if (activeUser != null && !Strings.isNullOrEmpty(activeUser.getEmail())) {
-          updatedMessage += (" (" + activeUser.getEmail() + ")");
-        }
-        updatedMessage += "?";
+        updatedMessage += " This will sign out all logged in users.";
       }
       return (Messages.showYesNoDialog(updatedMessage, title, GoogleLoginIcons.GOOGLE_FAVICON) == Messages.YES);
     }
