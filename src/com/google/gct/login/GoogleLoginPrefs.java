@@ -183,6 +183,16 @@ public class GoogleLoginPrefs {
   }
 
   /**
+   * Clears all persistently stored users. There is no active user after this.
+   */
+  public static void removeAllUsers() {
+    Preferences prefs = getPrefs();
+    prefs.remove(USERS);
+    prefs.remove(ACTIVE_USER);
+    flushPrefs(prefs);
+  }
+
+  /**
    * Retrieves the persistently stored active user.
    * @return the stored active user.
    */
