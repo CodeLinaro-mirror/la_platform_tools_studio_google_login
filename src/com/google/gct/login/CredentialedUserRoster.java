@@ -63,7 +63,9 @@ public class CredentialedUserRoster {
    */
   @Nullable
   public CredentialedUser getActiveUser() {
-    return myActiveUser;
+    synchronized (this) {
+      return myActiveUser;
+    }
   }
 
   /**
@@ -119,7 +121,9 @@ public class CredentialedUserRoster {
    * @return True if there is an active user and false otherwise.
    */
   public boolean isActiveUserAvailable() {
-    return myActiveUser != null;
+    synchronized (this) {
+      return myActiveUser != null;
+    }
   }
 
   /**
@@ -193,5 +197,4 @@ public class CredentialedUserRoster {
       }
     }
   }
-
 }
