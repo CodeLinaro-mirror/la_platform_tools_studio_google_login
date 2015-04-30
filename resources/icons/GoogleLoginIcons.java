@@ -41,7 +41,7 @@ import javax.swing.*;
  */
 public final class GoogleLoginIcons {
   public static final Icon GOOGLE_LOGO = load("/icons/google_logo.png");
-  public static final Icon GOOGLE_FAVICON = load("/icons/googleFavicon.png");
+  public static final Icon GOOGLE_FAVICON = load("/icons/googleFavicon@2x.png");
   public static final Icon DEFAULT_USER_AVATAR = load("/icons/loginAvatar.png");
 
   private static Icon load(String path) {
